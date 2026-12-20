@@ -1,0 +1,23 @@
+name: Build LUNA EARTH static files
+on:
+  push:
+    branches: [build-rover]
+    paths: ['parts/**', 'build.py', '.github/workflows/assemble.yml']
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 build.py
+      - name: Save verified files on the build branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- index.html LUNA-EARTH-Rover.zip
+          if ! git diff --cached --quiet; then
+            git commit -m "Assemble verified Rover Edition and offline ZIP"
+            git push origin HEAD:refs/heads/build-rover
+          fi
